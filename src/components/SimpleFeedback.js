@@ -63,7 +63,7 @@ const SimpleFeedback = ({ transcriptionText, onClose }) => {
         
         <div style={{ marginBottom: '15px' }}>
           <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600' }}>
-            Rating (1-5 stars):
+            Rating (1-5 stars) - Optional:
           </label>
           <div style={{ display: 'flex', gap: '5px' }}>
             {[1, 2, 3, 4, 5].map((star) => (
@@ -120,17 +120,16 @@ const SimpleFeedback = ({ transcriptionText, onClose }) => {
           </button>
           <button
             onClick={saveFeedback}
-            disabled={rating === 0}
             style={{
               padding: '8px 16px',
               border: 'none',
               borderRadius: '4px',
-              background: rating === 0 ? '#ccc' : '#007bff',
+              background: '#007bff',
               color: 'white',
-              cursor: rating === 0 ? 'not-allowed' : 'pointer'
+              cursor: 'pointer'
             }}
           >
-            Submit
+            {rating === 0 ? 'Submit (No Rating)' : `Submit (${rating}⭐)`}
           </button>
         </div>
       </div>
