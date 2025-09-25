@@ -79,23 +79,23 @@ const DetailedFeedbackForm = ({ transcriptionText, onClose }) => {
       <div style={{
         background: 'white',
         borderRadius: '8px',
-        padding: '25px',
-        maxWidth: '600px',
+        padding: '15px',
+        maxWidth: '500px',
         width: '90%',
-        maxHeight: '90vh',
+        maxHeight: '80vh',
         overflow: 'auto',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
       }}>
-        <h3 style={{ margin: '0 0 20px 0', color: '#333', textAlign: 'center' }}>
-          📝 Detailed Transcription Feedback
+        <h3 style={{ margin: '0 0 15px 0', color: '#333', textAlign: 'center', fontSize: '18px' }}>
+          📝 Report Errors
         </h3>
         
-        {/* Rating Section */}
-        <div style={{ marginBottom: '25px', textAlign: 'center' }}>
-          <label style={{ display: 'block', marginBottom: '10px', fontWeight: '600', fontSize: '16px' }}>
-            Overall Quality Rating (1-5 stars):
+        {/* Rating Section - Compact */}
+        <div style={{ marginBottom: '15px', textAlign: 'center' }}>
+          <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px' }}>
+            Rating (1-5 stars):
           </label>
-          <div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', gap: '5px', justifyContent: 'center' }}>
             {[1, 2, 3, 4, 5].map((star) => (
               <button
                 key={star}
@@ -104,7 +104,7 @@ const DetailedFeedbackForm = ({ transcriptionText, onClose }) => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  fontSize: '28px',
+                  fontSize: '20px',
                   cursor: 'pointer',
                   color: star <= rating ? '#ffc107' : '#ddd',
                   transition: 'color 0.2s'
@@ -114,100 +114,95 @@ const DetailedFeedbackForm = ({ transcriptionText, onClose }) => {
               </button>
             ))}
           </div>
-          {rating > 0 && (
-            <p style={{ margin: '10px 0 0 0', color: '#666', fontSize: '14px' }}>
-              Selected: {rating} star{rating !== 1 ? 's' : ''}
-            </p>
-          )}
         </div>
 
-        {/* Error Corrections Section */}
-        <div style={{ marginBottom: '25px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-            <h4 style={{ margin: 0, color: '#333', fontSize: '16px' }}>
-              🔍 Specific Errors Found:
+        {/* Error Corrections Section - Compact */}
+        <div style={{ marginBottom: '15px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <h4 style={{ margin: 0, color: '#333', fontSize: '14px' }}>
+              🔍 Errors Found:
             </h4>
             <button
               type="button"
               onClick={addErrorField}
               style={{
-                padding: '6px 12px',
+                padding: '4px 8px',
                 backgroundColor: '#007bff',
                 color: 'white',
                 border: 'none',
-                borderRadius: '4px',
+                borderRadius: '3px',
                 cursor: 'pointer',
-                fontSize: '12px'
+                fontSize: '11px'
               }}
             >
-              + Add Error
+              + Add
             </button>
           </div>
           
           {errors.map((error, index) => (
             <div key={index} style={{ 
-              marginBottom: '15px', 
-              padding: '15px', 
+              marginBottom: '10px', 
+              padding: '10px', 
               border: '1px solid #ddd', 
-              borderRadius: '6px',
+              borderRadius: '4px',
               backgroundColor: '#f8f9fa'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ fontWeight: '600', color: '#333' }}>Error #{index + 1}:</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                <span style={{ fontWeight: '600', color: '#333', fontSize: '12px' }}>Error #{index + 1}:</span>
                 {errors.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeErrorField(index)}
                     style={{
-                      padding: '4px 8px',
+                      padding: '2px 6px',
                       backgroundColor: '#dc3545',
                       color: 'white',
                       border: 'none',
-                      borderRadius: '3px',
+                      borderRadius: '2px',
                       cursor: 'pointer',
-                      fontSize: '11px'
+                      fontSize: '10px'
                     }}
                   >
-                    Remove
+                    ✕
                   </button>
                 )}
               </div>
               
-              <div style={{ marginBottom: '10px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600', color: '#dc3545' }}>
-                  What was wrong:
+              <div style={{ marginBottom: '8px' }}>
+                <label style={{ display: 'block', marginBottom: '3px', fontWeight: '600', color: '#dc3545', fontSize: '11px' }}>
+                  Wrong:
                 </label>
                 <textarea
                   value={error.wrong}
                   onChange={(e) => updateError(index, 'wrong', e.target.value)}
-                  placeholder="Enter the incorrect text from transcription..."
+                  placeholder="Incorrect text..."
                   style={{
                     width: '100%',
-                    padding: '8px',
+                    padding: '6px',
                     border: '1px solid #dc3545',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    minHeight: '60px',
+                    borderRadius: '3px',
+                    fontSize: '12px',
+                    minHeight: '40px',
                     resize: 'vertical'
                   }}
                 />
               </div>
               
               <div>
-                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '600', color: '#28a745' }}>
-                  What should be correct:
+                <label style={{ display: 'block', marginBottom: '3px', fontWeight: '600', color: '#28a745', fontSize: '11px' }}>
+                  Correct:
                 </label>
                 <textarea
                   value={error.correct}
                   onChange={(e) => updateError(index, 'correct', e.target.value)}
-                  placeholder="Enter the correct text..."
+                  placeholder="Correct text..."
                   style={{
                     width: '100%',
-                    padding: '8px',
+                    padding: '6px',
                     border: '1px solid #28a745',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    minHeight: '60px',
+                    borderRadius: '3px',
+                    fontSize: '12px',
+                    minHeight: '40px',
                     resize: 'vertical'
                   }}
                 />
@@ -216,17 +211,17 @@ const DetailedFeedbackForm = ({ transcriptionText, onClose }) => {
           ))}
         </div>
 
-        {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: '15px', justifyContent: 'center', marginTop: '25px' }}>
+        {/* Action Buttons - Compact */}
+        <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '15px' }}>
           <button
             onClick={onClose}
             style={{
-              padding: '10px 20px',
+              padding: '8px 16px',
               border: '1px solid #ddd',
-              borderRadius: '6px',
+              borderRadius: '4px',
               background: 'white',
               cursor: 'pointer',
-              fontSize: '14px',
+              fontSize: '12px',
               fontWeight: '600'
             }}
           >
@@ -235,17 +230,17 @@ const DetailedFeedbackForm = ({ transcriptionText, onClose }) => {
           <button
             onClick={submitFeedback}
             style={{
-              padding: '10px 20px',
+              padding: '8px 16px',
               border: 'none',
-              borderRadius: '6px',
+              borderRadius: '4px',
               background: '#28a745',
               color: 'white',
               cursor: 'pointer',
-              fontSize: '14px',
+              fontSize: '12px',
               fontWeight: '600'
             }}
           >
-            Submit Feedback
+            Submit
           </button>
         </div>
       </div>

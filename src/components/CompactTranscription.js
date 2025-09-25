@@ -283,7 +283,9 @@ const CompactTranscription = ({ authToken }) => {
   const [activeTab, setActiveTab] = useState('live');
   const [selectedFile, setSelectedFile] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
-  const [transcription, setTranscription] = useState('');
+  // Separate transcription states for each tab
+  const [liveTranscription, setLiveTranscription] = useState('');
+  const [uploadTranscription, setUploadTranscription] = useState('');
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [audioLevels, setAudioLevels] = useState([]);
@@ -336,6 +338,15 @@ const CompactTranscription = ({ authToken }) => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);
+
+  // Handle tab switching - clear other transcription when switching tabs
+  useEffect(() => {
+    if (activeTab === 'live') {
+      setUploadTranscription(''); // Clear upload transcription when switching to live
+    } else if (activeTab === 'upload') {
+      setLiveTranscription(''); // Clear live transcription when switching to upload
+    }
+  }, [activeTab]);
 
   // Audio visualization animation
   useEffect(() => {
@@ -414,6 +425,7 @@ const CompactTranscription = ({ authToken }) => {
     }
 
     setIsUploading(true);
+    setUploadTranscription(''); // Clear previous upload transcription
     
     try {
       const formData = new FormData();
@@ -464,7 +476,7 @@ const CompactTranscription = ({ authToken }) => {
       }
 
       const result = await response.json();
-      setTranscription(prev => prev + (prev ? '\n\n' : '') + result.text);
+      setUploadTranscription(prev => prev + (prev ? '\n\n' : '') + result.text);
       
       // Store transcription text for feedback
       setLastTranscriptionText(result.text);
@@ -485,6 +497,7 @@ const CompactTranscription = ({ authToken }) => {
   // Live recording handlers
   const startRecording = async () => {
     try {
+      setLiveTranscription(''); // Clear previous live transcription
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: {
           echoCancellation: true,
@@ -576,7 +589,7 @@ const CompactTranscription = ({ authToken }) => {
       
       const result = await response.json();
       const newText = result.text;
-      setTranscription(prev => prev + (prev ? '\n\n' : '') + newText);
+      setLiveTranscription(prev => prev + (prev ? '\n\n' : '') + newText);
       
       // Store transcription text for feedback
       setLastTranscriptionText(newText);
@@ -594,9 +607,27 @@ const CompactTranscription = ({ authToken }) => {
     }
   };
 
+  // Helper functions to get current transcription based on active tab
+  const getCurrentTranscription = () => {
+    return activeTab === 'live' ? liveTranscription : uploadTranscription;
+  };
+
+  const setCurrentTranscription = (text) => {
+    if (activeTab === 'live') {
+      setLiveTranscription(text);
+    } else {
+      setUploadTranscription(text);
+    }
+  };
+
   const clearTranscription = () => {
-    setTranscription('');
+    if (activeTab === 'live') {
+      setLiveTranscription('');
+    } else {
+      setUploadTranscription('');
+    }
     setSelectedFile(null);
+    setShowFeedbackForm(false);
     toast.info('Cleared');
   };
 
@@ -702,7 +733,7 @@ const CompactTranscription = ({ authToken }) => {
           </>
         )}
 
-        {(transcription || isProcessing) && (
+        {(getCurrentTranscription() || isProcessing) && (
           <ResultContainer>
             <ResultTitle>
               📝 Transcription
@@ -716,18 +747,18 @@ const CompactTranscription = ({ authToken }) => {
             
             <TranscriptionText>
               {showTranscription && isTabVisible ? 
-                (transcription || (isProcessing ? 'Processing...' : '')) : 
+                (getCurrentTranscription() || (isProcessing ? 'Processing...' : '')) : 
                 '🔒 Transcription hidden for privacy (switch to this tab to view)'
               }
             </TranscriptionText>
             
-            {transcription && (
+            {getCurrentTranscription() && (
               <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
                 <ClearButton onClick={clearTranscription}>
                   Clear
                 </ClearButton>
                 <button
-                  onClick={() => copyToClipboard(transcription)}
+                  onClick={() => copyToClipboard(getCurrentTranscription())}
                   style={{
                     padding: '6px 12px',
                     backgroundColor: '#007bff',
