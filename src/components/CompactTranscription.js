@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'react-toastify';
 import { API_ENDPOINTS } from '../config/api';
-import SimpleFeedback from './SimpleFeedback';
+import DetailedFeedbackForm from './DetailedFeedbackForm';
 
 const Container = styled.div`
   background: white;
@@ -471,10 +471,7 @@ const CompactTranscription = ({ authToken }) => {
       
       toast.success('Transcription completed!');
       
-      // Show feedback popup after 2 seconds
-      setTimeout(() => {
-        setShowFeedbackForm(true);
-      }, 2000);
+      // Feedback popup removed - user will click feedback link when needed
       
     } catch (error) {
       console.error('Upload error:', error);
@@ -586,10 +583,7 @@ const CompactTranscription = ({ authToken }) => {
       
       toast.success('Transcription completed!');
       
-      // Show feedback popup after 2 seconds for live transcription
-      setTimeout(() => {
-        setShowFeedbackForm(true);
-      }, 2000);
+      // Feedback popup removed - user will click feedback link when needed
       
     } catch (error) {
       console.error('Transcription error:', error);
@@ -728,7 +722,7 @@ const CompactTranscription = ({ authToken }) => {
             </TranscriptionText>
             
             {transcription && (
-              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px', flexWrap: 'wrap' }}>
                 <ClearButton onClick={clearTranscription}>
                   Clear
                 </ClearButton>
@@ -746,15 +740,29 @@ const CompactTranscription = ({ authToken }) => {
                 >
                   📋 Copy Text
                 </button>
+                <button
+                  onClick={() => setShowFeedbackForm(true)}
+                  style={{
+                    padding: '6px 12px',
+                    backgroundColor: '#28a745',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '12px'
+                  }}
+                >
+                  📝 Report Errors
+                </button>
               </div>
             )}
           </ResultContainer>
         )}
       </ContentArea>
       
-      {/* Simple Feedback Modal */}
+      {/* Detailed Feedback Modal */}
       {showFeedbackForm && (
-        <SimpleFeedback
+        <DetailedFeedbackForm
           transcriptionText={lastTranscriptionText}
           onClose={() => setShowFeedbackForm(false)}
         />
