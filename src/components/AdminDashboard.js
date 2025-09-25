@@ -89,7 +89,7 @@ ${allErrors.map(error => `    "${error.wrong}": "${error.correct}",`).join('\n')
         borderRadius: '8px',
         padding: '20px',
         maxWidth: '90vw',
-        maxHeight: '90vh',
+        maxHeight: '85vh',
         overflow: 'auto',
         boxShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
       }}>
@@ -144,7 +144,7 @@ ${allErrors.map(error => `    "${error.wrong}": "${error.correct}",`).join('\n')
             <p>Submit some feedback from the transcription page to see data here.</p>
           </div>
         ) : (
-          <div style={{ overflow: 'auto', maxHeight: '60vh' }}>
+          <div style={{ overflow: 'auto', maxHeight: '50vh' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', border: '1px solid #ddd' }}>
               <thead>
                 <tr style={{ backgroundColor: '#f8f9fa' }}>
@@ -188,22 +188,6 @@ ${allErrors.map(error => `    "${error.wrong}": "${error.correct}",`).join('\n')
           </div>
         )}
 
-        <div style={{ marginTop: '20px', padding: '15px', backgroundColor: '#f8f9fa', borderRadius: '4px' }}>
-          <h4 style={{ margin: '0 0 10px 0', color: '#333' }}>📈 Summary:</h4>
-          <p style={{ margin: '5px 0', color: '#666' }}>
-            <strong>Total Feedback:</strong> {feedback.length} submissions
-          </p>
-          <p style={{ margin: '5px 0', color: '#666' }}>
-            <strong>Total Errors:</strong> {feedback.reduce((sum, item) => sum + (item.total_errors || 0), 0)} corrections
-          </p>
-          <p style={{ margin: '5px 0', color: '#666' }}>
-            <strong>Average Rating:</strong> {
-              feedback.filter(item => item.rating > 0).length > 0 
-                ? (feedback.reduce((sum, item) => sum + item.rating, 0) / feedback.filter(item => item.rating > 0).length).toFixed(1)
-                : 'No ratings'
-            } ⭐
-          </p>
-        </div>
       </div>
     </div>
   );
