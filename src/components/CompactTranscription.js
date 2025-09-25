@@ -380,6 +380,14 @@ const CompactTranscription = ({ authToken }) => {
       const formData = new FormData();
       formData.append('file', selectedFile);
 
+      // Log the API endpoint and request details
+      console.log('🚀 Upload Request Details:');
+      console.log('API Endpoint:', API_ENDPOINTS.TRANSCRIBE);
+      console.log('Auth Token:', authToken ? `${authToken.substring(0, 20)}...` : 'No token');
+      console.log('File Name:', selectedFile.name);
+      console.log('File Size:', selectedFile.size);
+      console.log('File Type:', selectedFile.type);
+
       const response = await fetch(API_ENDPOINTS.TRANSCRIBE, {
         method: 'POST',
         headers: {
@@ -387,6 +395,12 @@ const CompactTranscription = ({ authToken }) => {
         },
         body: formData,
       });
+
+      // Log response details
+      console.log('📡 Upload Response Details:');
+      console.log('Status:', response.status);
+      console.log('Status Text:', response.statusText);
+      console.log('Headers:', Object.fromEntries(response.headers.entries()));
 
       if (response.status === 401) {
         // Token expired or invalid - redirect to login

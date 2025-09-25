@@ -14,6 +14,11 @@ const AuthForm = ({ onLogin }) => {
     setIsLoading(true);
 
     try {
+      // Log the login API endpoint
+      console.log('🔐 Login Request Details:');
+      console.log('API Endpoint:', API_ENDPOINTS.LOGIN);
+      console.log('Username:', credentials.username);
+
       const response = await fetch(API_ENDPOINTS.LOGIN, {
         method: 'POST',
         headers: {
