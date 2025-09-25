@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { useDropzone } from 'react-dropzone';
 import { toast } from 'react-toastify';
 import { API_ENDPOINTS } from '../config/api';
+import SimpleFeedback from './SimpleFeedback';
 
 const Container = styled.div`
   background: white;
@@ -286,6 +287,8 @@ const CompactTranscription = ({ authToken }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [audioLevels, setAudioLevels] = useState([]);
+  const [showFeedbackForm, setShowFeedbackForm] = useState(false);
+  const [lastTranscriptionText, setLastTranscriptionText] = useState('');
   
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -426,7 +429,16 @@ const CompactTranscription = ({ authToken }) => {
 
       const result = await response.json();
       setTranscription(prev => prev + (prev ? '\n\n' : '') + result.text);
+      
+      // Store transcription text for feedback
+      setLastTranscriptionText(result.text);
+      
       toast.success('Transcription completed!');
+      
+      // Show feedback popup after 2 seconds
+      setTimeout(() => {
+        setShowFeedbackForm(true);
+      }, 2000);
       
     } catch (error) {
       console.error('Upload error:', error);
@@ -669,6 +681,14 @@ const CompactTranscription = ({ authToken }) => {
           </ResultContainer>
         )}
       </ContentArea>
+      
+      {/* Simple Feedback Modal */}
+      {showFeedbackForm && (
+        <SimpleFeedback
+          transcriptionText={lastTranscriptionText}
+          onClose={() => setShowFeedbackForm(false)}
+        />
+      )}
     </Container>
   );
 };

@@ -170,9 +170,7 @@ const AuthForm = ({ onLogin }) => {
         fontSize: '12px',
         color: '#666'
       }}>
-        <strong>Default Credentials:</strong><br/>
-        Username: <code>Admin</code><br/>
-        Password: <code>Mike12@</code>
+       
       </div>
     </div>
   );
