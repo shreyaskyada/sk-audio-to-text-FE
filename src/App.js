@@ -3,11 +3,13 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import AuthForm from './components/AuthForm';
 import CompactTranscription from './components/CompactTranscription';
+import AdminDashboard from './components/AdminDashboard';
 import './App.css';
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authToken, setAuthToken] = useState(null);
+  const [showAdminDashboard, setShowAdminDashboard] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('authToken');
@@ -39,7 +41,8 @@ function App() {
         background: 'white',
         borderBottom: '1px solid #ddd',
         padding: '15px 0',
-        textAlign: 'center'
+        textAlign: 'center',
+        position: 'relative'
       }}>
         <h1 style={{
           margin: 0,
@@ -55,6 +58,49 @@ function App() {
         }}>
           Professional speech-to-text service
         </p>
+        
+        {isAuthenticated && (
+          <div style={{
+            position: 'absolute',
+            top: '15px',
+            right: '20px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '15px'
+          }}>
+            <button
+              onClick={() => setShowAdminDashboard(true)}
+              style={{
+                padding: '8px 12px',
+                backgroundColor: '#007bff',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            >
+              📊 Admin Dashboard
+            </button>
+            <span style={{ color: '#666', fontSize: '14px' }}>
+              Welcome, <strong>Nitesh Mike12@</strong>
+            </span>
+            <button
+              onClick={handleLogout}
+              style={{
+                padding: '8px 12px',
+                backgroundColor: '#dc3545',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+                fontSize: '12px'
+              }}
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </header>
       
       <main style={{
@@ -116,6 +162,11 @@ function App() {
           padding: 0
         }}
       />
+      
+      {/* Admin Dashboard Modal */}
+      {showAdminDashboard && (
+        <AdminDashboard onClose={() => setShowAdminDashboard(false)} />
+      )}
     </div>
   );
 }
