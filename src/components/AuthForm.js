@@ -28,11 +28,21 @@ const AuthForm = ({ onLogin }) => {
         toast.success('Login successful!');
         onLogin(data.access_token);
       } else {
-        toast.error('Invalid username or password');
+        const errorText = await response.text();
+        let errorMessage = `Login failed (${response.status}): `;
+        
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage += errorData.detail || errorData.message || 'Invalid username or password';
+        } catch {
+          errorMessage += errorText || 'Invalid username or password';
+        }
+        
+        toast.error(errorMessage);
       }
     } catch (error) {
       console.error('Login error:', error);
-      toast.error('Login failed. Please try again.');
+      toast.error(`Login failed: ${error.message}`);
     } finally {
       setIsLoading(false);
     }

@@ -398,7 +398,16 @@ const CompactTranscription = ({ authToken }) => {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Upload failed: ${response.status} - ${errorText}`);
+        let errorMessage = `Upload failed (${response.status}): `;
+        
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage += errorData.detail || errorData.message || errorText;
+        } catch {
+          errorMessage += errorText || 'Unknown error occurred';
+        }
+        
+        throw new Error(errorMessage);
       }
 
       const result = await response.json();
@@ -407,7 +416,8 @@ const CompactTranscription = ({ authToken }) => {
       
     } catch (error) {
       console.error('Upload error:', error);
-      toast.error('Upload failed. Please try again.');
+      // Show detailed error message in popup
+      toast.error(error.message || 'Upload failed. Please try again.');
     } finally {
       setIsUploading(false);
     }
@@ -493,7 +503,16 @@ const CompactTranscription = ({ authToken }) => {
       
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Transcription failed: ${response.status} - ${errorText}`);
+        let errorMessage = `Transcription failed (${response.status}): `;
+        
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage += errorData.detail || errorData.message || errorText;
+        } catch {
+          errorMessage += errorText || 'Unknown error occurred';
+        }
+        
+        throw new Error(errorMessage);
       }
       
       const result = await response.json();
@@ -502,7 +521,8 @@ const CompactTranscription = ({ authToken }) => {
       
     } catch (error) {
       console.error('Transcription error:', error);
-      toast.error('Transcription failed. Please try again.');
+      // Show detailed error message in popup
+      toast.error(error.message || 'Transcription failed. Please try again.');
     } finally {
       setIsProcessing(false);
     }
