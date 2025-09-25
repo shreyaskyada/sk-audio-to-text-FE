@@ -289,6 +289,8 @@ const CompactTranscription = ({ authToken }) => {
   const [audioLevels, setAudioLevels] = useState([]);
   const [showFeedbackForm, setShowFeedbackForm] = useState(false);
   const [lastTranscriptionText, setLastTranscriptionText] = useState('');
+  const [isTabVisible, setIsTabVisible] = useState(true);
+  const [showTranscription, setShowTranscription] = useState(true);
   
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
@@ -315,6 +317,24 @@ const CompactTranscription = ({ authToken }) => {
       height: Math.random() * 30 + 5,
       isActive: false
     })));
+  }, []);
+
+  // Tab visibility detection
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsTabVisible(!document.hidden);
+      if (document.hidden) {
+        setShowTranscription(false);
+      } else {
+        setShowTranscription(true);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
   }, []);
 
   // Audio visualization animation
@@ -370,6 +390,22 @@ const CompactTranscription = ({ authToken }) => {
     accept: supportedTypes,
     maxFiles: 1
   });
+
+  const copyToClipboard = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success('Transcription copied to clipboard!');
+    } catch (err) {
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      toast.success('Transcription copied to clipboard!');
+    }
+  };
 
   const handleFileUpload = async () => {
     if (!selectedFile) {
@@ -542,8 +578,18 @@ const CompactTranscription = ({ authToken }) => {
       }
       
       const result = await response.json();
-      setTranscription(prev => prev + (prev ? '\n\n' : '') + result.text);
+      const newText = result.text;
+      setTranscription(prev => prev + (prev ? '\n\n' : '') + newText);
+      
+      // Store transcription text for feedback
+      setLastTranscriptionText(newText);
+      
       toast.success('Transcription completed!');
+      
+      // Show feedback popup after 2 seconds for live transcription
+      setTimeout(() => {
+        setShowFeedbackForm(true);
+      }, 2000);
       
     } catch (error) {
       console.error('Transcription error:', error);
@@ -667,16 +713,40 @@ const CompactTranscription = ({ authToken }) => {
             <ResultTitle>
               📝 Transcription
               {isProcessing && <span style={{ fontSize: '12px', color: '#ffc107' }}> (Processing...)</span>}
+              {!isTabVisible && (
+                <span style={{ fontSize: '12px', color: '#dc3545', marginLeft: '10px' }}>
+                  🔒 Hidden (tab not active)
+                </span>
+              )}
             </ResultTitle>
             
             <TranscriptionText>
-              {transcription || (isProcessing ? 'Processing...' : '')}
+              {showTranscription && isTabVisible ? 
+                (transcription || (isProcessing ? 'Processing...' : '')) : 
+                '🔒 Transcription hidden for privacy (switch to this tab to view)'
+              }
             </TranscriptionText>
             
             {transcription && (
-              <ClearButton onClick={clearTranscription}>
-                Clear
-              </ClearButton>
+              <div style={{ display: 'flex', gap: '10px', marginTop: '10px' }}>
+                <ClearButton onClick={clearTranscription}>
+                  Clear
+                </ClearButton>
+                <button
+                  onClick={() => copyToClipboard(transcription)}
+                  style={{
+                    padding: '6px 12px',
+                    backgroundColor: '#007bff',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '12px'
+                  }}
+                >
+                  📋 Copy Text
+                </button>
+              </div>
             )}
           </ResultContainer>
         )}
