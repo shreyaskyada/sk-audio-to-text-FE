@@ -5,23 +5,34 @@ const SimpleFeedback = ({ transcriptionText, onClose }) => {
   const [rating, setRating] = useState(0);
   const [feedback, setFeedback] = useState('');
 
-  const saveFeedback = () => {
+  const saveFeedback = async () => {
     const feedbackData = {
-      timestamp: new Date().toISOString(),
       rating: rating,
       feedback: feedback,
       transcription_preview: transcriptionText.substring(0, 100) + '...'
     };
 
-    // Save to localStorage for now (simple approach)
-    const existingFeedback = JSON.parse(localStorage.getItem('transcription_feedback') || '[]');
-    existingFeedback.push(feedbackData);
-    localStorage.setItem('transcription_feedback', JSON.stringify(existingFeedback));
+    try {
+      // Send to server
+      const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://audio-to-text-topaz.vercel.app'}/api/v1/feedback/submit`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(feedbackData)
+      });
 
-    // Also log to console for easy viewing
-    console.log('📝 FEEDBACK SAVED:', feedbackData);
+      if (response.ok) {
+        toast.success('Thank you for your feedback!');
+        console.log('📝 FEEDBACK SENT TO SERVER:', feedbackData);
+      } else {
+        throw new Error('Failed to send feedback');
+      }
+    } catch (error) {
+      console.error('Error sending feedback:', error);
+      toast.error('Failed to send feedback');
+    }
 
-    toast.success('Thank you for your feedback!');
     onClose();
   };
 
