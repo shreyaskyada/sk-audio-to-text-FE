@@ -1,5 +1,6 @@
 // API Configuration
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'https://audio-to-text-topaz.vercel.app';
+const API_BASE_URL =
+  process.env.REACT_APP_API_URL || "https://audio-to-text-api-self.vercel.app";
 
 export const API_ENDPOINTS = {
   HEALTH: `${API_BASE_URL}/api/v1/health`,
@@ -10,4 +11,3 @@ export const API_ENDPOINTS = {
 };
 
 export default API_BASE_URL;
-
